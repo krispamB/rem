@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rem
 
-## Getting Started
+Dreams, surfaced anonymously — before they fade.
 
-First, run the development server:
+A mobile-first dream journal built from the "Rem v2" Claude Design project. Post a dream anonymously, tag how it felt (lucid, recurring, unsettling, prophetic), rate how clearly you remember it, and browse tonight's feed. The clarity rating drives the visuals: hazier memories render blurrier and more washed out. Tap "I felt this too" to resonate with a dream.
+
+## Stack
+
+- **Next.js** (App Router, TypeScript) with server actions
+- **Turso** (libSQL) via `@libsql/client` — set `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`; without them it falls back to a local file database at `data/rem.db` (zero-config dev). Schema and seed dreams are created automatically on first query.
+- No auth; "felt" state is remembered per-browser in localStorage
+- All animations are hand-copied CSS keyframes from the design (drifting ink blobs, rising motes, breathing wordmark, shimmer text, film grain, parallax feed)
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Production:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The database seeds itself with four dreams on first launch. Locally, delete `data/` to reset.
 
-## Learn More
+## Deploy to Vercel
 
-To learn more about Next.js, take a look at the following resources:
+1. Create a Turso database: `turso db create rem`
+2. Copy `.env.example` → set `TURSO_DATABASE_URL` (`turso db show rem --url`) and `TURSO_AUTH_TOKEN` (`turso db tokens create rem`) as environment variables in the Vercel project.
+3. Deploy. The schema and seed rows are created on the first request.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/page.tsx` — feed
+- `app/dream/[id]/page.tsx` — dream detail (clarity slider, felt toggle)
+- `app/capture/page.tsx` — capture a new dream
+- `app/actions.ts` — server actions (create dream, toggle felt)
+- `lib/db.ts` — Turso/libSQL client, schema, seed, queries
+- `lib/dream.ts` — domain helpers (clarity words, blur math, tag palette)
+- `components/` — screens + ambient atmosphere (blobs, motes, grain)
